@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { PostList } from "@/components/PostList";
+import { Loading } from "@/components/Loading";
 
 type SearchParams = Promise<{
   criteria?: string | string[];
@@ -12,7 +13,7 @@ export default function Posts({
 }) {
   return (
     <main>
-      <Suspense fallback={<p>Loading posts...</p>}>
+      <Suspense fallback={<Loading />}>
         <PostsContent searchParams={searchParams} />
       </Suspense>
     </main>
@@ -35,7 +36,9 @@ async function PostsContent({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <h2>{heading}</h2>
-      <PostList criteria={trimmedCriteria} />
+      <Suspense fallback={<Loading />}>
+        <PostList criteria={trimmedCriteria} />
+      </Suspense>
     </>
   );
 }

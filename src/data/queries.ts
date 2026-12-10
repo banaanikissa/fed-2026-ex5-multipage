@@ -1,7 +1,12 @@
 import { createClient } from "@libsql/client";
 import { postSchema, postsSchema } from "./schema";
 
+async function delay() {
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+}
+
 export async function getAllPosts() {
+  await delay();
   const client = createClient({
     url: process.env.DB_URL ?? "",
   });
@@ -11,6 +16,7 @@ export async function getAllPosts() {
 }
 
 export async function getFilteredPosts(criteria: string) {
+  await delay();
   const client = createClient({
     url: process.env.DB_URL ?? "",
   });
@@ -23,6 +29,7 @@ export async function getFilteredPosts(criteria: string) {
 }
 
 export async function getPost(id: number) {
+  await delay();
   const client = createClient({
     url: process.env.DB_URL ?? "",
   });

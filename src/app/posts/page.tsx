@@ -1,6 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { posts } from "@/data/posts";
+import { PostList } from "@/components/PostList";
 
 type SearchParams = Promise<{
   criteria?: string | string[];
@@ -14,17 +13,13 @@ export default function Posts({
   return (
     <main>
       <Suspense fallback={<p>Loading posts...</p>}>
-        <FilteredPosts searchParams={searchParams} />
+        <PostsContent searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function FilteredPosts({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
+async function PostsContent({ searchParams }: { searchParams: SearchParams }) {
   const criteria = (await searchParams).criteria;
   if (Array.isArray(criteria)) {
     return (
@@ -34,31 +29,13 @@ async function FilteredPosts({
       </>
     );
   }
-
-  const normalizedCriteria =
-    criteria?.trim().toLowerCase();
-  const resolvedPosts =
-    normalizedCriteria
-      ? posts.filter((post) =>
-          post.title.toLowerCase().includes(normalizedCriteria),
-        )
-      : posts;
-  const resolvedHeading =
-    normalizedCriteria
-      ? `Posts for ${criteria || ""}`
-      : "Posts";
+  const trimmedCriteria = criteria?.trim();
+  const heading = trimmedCriteria ? `Posts for ${trimmedCriteria}` : "Posts";
 
   return (
     <>
-      <h2>{resolvedHeading}</h2>
-      <ul>
-        {resolvedPosts.map((post) => (
-          <li key={post.id}>
-            <Link href={`/posts/${post.id}`}>{post.title}</Link>
-            <p>{post.description}</p>
-          </li>
-        ))}
-      </ul>
+      <h2>{heading}</h2>
+      <PostList criteria={trimmedCriteria} />
     </>
   );
 }

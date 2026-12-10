@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { PostDetail } from "@/components/PostDetail";
+import { Loading } from "@/components/Loading";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { getAllPosts } from "@/data/queries";
 
 type Params = Promise<{ id: string }>;
@@ -13,7 +15,7 @@ export async function generateStaticParams() {
 export default function Post({ params }: { params: Params }) {
   return (
     <main>
-      <Suspense fallback={<p>Loading post...</p>}>
+      <Suspense fallback={<Loading />}>
         <PostContent params={params} />
       </Suspense>
     </main>
@@ -25,5 +27,9 @@ async function PostContent({ params }: { params: Params }) {
   if (!Number.isInteger(id)) {
     notFound();
   }
-  return <PostDetail id={id} />;
+  return (
+    <ErrorBoundary>
+      <PostDetail id={id} />
+    </ErrorBoundary>
+  );
 }

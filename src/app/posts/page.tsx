@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { PostList } from "@/components/PostList";
 import { Loading } from "@/components/Loading";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { NewPost } from "@/components/NewPost";
 
 type SearchParams = Promise<{
   criteria?: string | string[];
@@ -36,8 +38,11 @@ async function PostsContent({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <h2>{heading}</h2>
+      <NewPost />
       <Suspense fallback={<Loading />}>
-        <PostList criteria={trimmedCriteria} />
+        <ErrorBoundary>
+          <PostList criteria={trimmedCriteria} />
+        </ErrorBoundary>
       </Suspense>
     </>
   );

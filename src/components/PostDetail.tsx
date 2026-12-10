@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getPost } from "@/data/queries";
+import { postSchema } from "@/data/schema";
 import { Loading } from "./Loading";
 import { ErrorAlert } from "./ErrorAlert";
 
@@ -12,7 +12,17 @@ export function PostDetail({ id }: { id: number }) {
     error,
   } = useQuery({
     queryKey: ["post", id],
-    queryFn: () => getPost(id),
+    queryFn: async () => {
+      const response = await fetch(`/api/posts/${id}`);
+      if (!response.ok) {
+        throw new Error(
+          response.status === 404
+            ? "Blog post not found"
+            : "Problem fetching data",
+        );
+      }
+      return postSchema.parse(await response.json());
+    },
   });
 
   if (isPending) {
@@ -20,9 +30,6 @@ export function PostDetail({ id }: { id: number }) {
   }
   if (error) {
     return <ErrorAlert error={error} />;
-  }
-  if (!post) {
-    return <p>Post not found</p>;
   }
   return (
     <>

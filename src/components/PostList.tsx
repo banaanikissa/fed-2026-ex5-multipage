@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { getAllPosts, getFilteredPosts } from "@/data/queries";
+import { postsSchema } from "@/data/schema";
 import { Loading } from "./Loading";
 import { ErrorAlert } from "./ErrorAlert";
 
@@ -13,7 +13,16 @@ export function PostList({ criteria }: { criteria: string | undefined }) {
     error,
   } = useQuery({
     queryKey: ["posts", criteria],
-    queryFn: () => (criteria ? getFilteredPosts(criteria) : getAllPosts()),
+    queryFn: async () => {
+      const path = criteria
+        ? `/api/posts?criteria=${encodeURIComponent(criteria)}`
+        : "/api/posts";
+      const response = await fetch(path);
+      if (!response.ok) {
+        throw new Error("Problem fetching data");
+      }
+      return postsSchema.parse(await response.json());
+    },
   });
 
   if (isPending) {

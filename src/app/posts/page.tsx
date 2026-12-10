@@ -39,11 +39,7 @@ async function PostsContent({ searchParams }: { searchParams: SearchParams }) {
     <>
       <h2>{heading}</h2>
       <NewPost />
-      <Suspense fallback={<Loading />}>
-        <ErrorBoundary>
-          <PostList criteria={trimmedCriteria} />
-        </ErrorBoundary>
-      </Suspense>
+      <PostList criteria={trimmedCriteria} />
     </>
   );
 }

@@ -27,9 +27,5 @@ async function PostContent({ params }: { params: Params }) {
   if (!Number.isInteger(id)) {
     notFound();
   }
-  return (
-    <ErrorBoundary>
-      <PostDetail id={id} />
-    </ErrorBoundary>
-  );
+  return <PostDetail id={id} />;
 }
